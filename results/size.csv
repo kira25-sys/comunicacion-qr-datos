@@ -1,0 +1,5 @@
+block_size,ok,k,cuadros_enviados,cuadros_decodificados,tasa_decodificacion,overhead,qr_version,throughput_bytes_s
+100,True,20,20,20,1.0,1.0,8,1000.0
+200,True,10,10,10,1.0,1.0,11,2000.0
+400,True,5,5,5,1.0,1.0,16,4000.0
+800,True,3,3,3,1.0,1.0,23,8000.0

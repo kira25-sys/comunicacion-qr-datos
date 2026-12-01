@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Receptor QR</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="contenedor">
+    <h1>Receptor</h1>
+    <p class="intro">
+      Apuntá la cámara a la pantalla del cartel y mantené el código QR entero dentro del cuadro.
+      La página necesita permiso para usar la cámara (funciona en <code>localhost</code>).
+    </p>
+
+    <div class="panel">
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="lienzo" hidden></canvas>
+
+      <div class="botones">
+        <button type="button" id="btn-iniciar" class="boton primario">Iniciar cámara</button>
+        <button type="button" id="btn-detener" class="boton" disabled>Detener</button>
+      </div>
+
+      <label class="progreso-etiqueta">
+        Bloques recuperados
+        <progress id="barra" max="1" value="0"></progress>
+      </label>
+      <p id="resumen" class="estado">Sin datos todavía.</p>
+      <p id="detalle" class="detalle"></p>
+      <p id="mensaje" class="error" role="alert" hidden></p>
+      <p><a id="enlace-descarga" class="boton primario" href="#" hidden>Descargar archivo</a></p>
+    </div>
+
+    <p class="pie"><a href="{{ url_for('inicio') }}">Volver al cartel emisor</a></p>
+  </main>
+
+  <script src="{{ url_for('static', filename='rx.js') }}"></script>
+</body>
+</html>

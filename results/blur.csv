@@ -1,0 +1,7 @@
+blur_sigma,ok,k,cuadros_enviados,cuadros_decodificados,tasa_decodificacion,overhead,qr_version
+0.0,True,10,10,10,1.0,1.0,11
+0.5,True,10,10,10,1.0,1.0,11
+1.0,True,10,10,10,1.0,1.0,11
+1.5,True,10,14,12,0.8571,1.4,11
+2.0,False,10,60,0,0.0,6.0,11
+3.0,False,10,60,0,0.0,6.0,11

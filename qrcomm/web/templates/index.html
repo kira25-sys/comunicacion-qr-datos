@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cartel emisor QR</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="contenedor">
+    <h1>Cartel emisor</h1>
+    <p class="intro">
+      Subí un archivo (máximo 2 MB) o usá el ejemplo <code>{{ ejemplo }}</code>.
+      El sistema genera una secuencia de códigos QR que se muestra en pantalla completa
+      para que cualquiera la filme con la cámara y reconstruya el archivo, sin red.
+    </p>
+
+    <form id="form-tx" class="panel" enctype="multipart/form-data">
+      <label class="campo">
+        Archivo
+        <input type="file" name="file" id="archivo">
+      </label>
+      <label class="casilla">
+        <input type="checkbox" name="use_example" value="1" id="usar-ejemplo" checked>
+        Usar el archivo de ejemplo ({{ ejemplo }})
+      </label>
+
+      <div class="grilla">
+        <label class="campo">
+          Cuadros por segundo (fps)
+          <input type="number" name="fps" value="10" min="{{ fps_rango[0] }}" max="{{ fps_rango[1] }}" step="1">
+        </label>
+        <label class="campo">
+          Nivel de corrección (EC)
+          <select name="ec">
+            <option value="L">L (7%)</option>
+            <option value="M" selected>M (15%)</option>
+            <option value="Q">Q (25%)</option>
+            <option value="H">H (30%)</option>
+          </select>
+        </label>
+        <label class="campo">
+          Tamaño de bloque (bytes)
+          <input type="number" name="block_size" value="400" min="{{ block_rango[0] }}" max="{{ block_rango[1] }}" step="1">
+        </label>
+        <label class="campo">
+          Reparación por vuelta (fracción de k, nuevas en cada vuelta)
+          <input type="number" name="repair" value="0.5" min="{{ repair_rango[0] }}" max="{{ repair_rango[1] }}" step="0.1">
+        </label>
+      </div>
+
+      <button type="submit" class="boton primario">Iniciar cartel</button>
+    </form>
+
+    <p id="error-tx" class="error" role="alert" hidden></p>
+    <p id="estado-tx" class="estado"></p>
+    <p class="pie"><a href="{{ url_for('receptor_pagina') }}">Ir al receptor (webcam)</a></p>
+  </main>
+
+  <section id="panel-emision" class="emision" hidden aria-label="Cartel en pantalla completa">
+    <img id="cuadro" alt="Código QR del archivo">
+    <div class="barra-emision">
+      <span id="contador">cuadro 0 / 0</span>
+      <button type="button" id="btn-pantalla" class="boton">Pantalla completa</button>
+      <button type="button" id="btn-cerrar" class="boton">Cerrar</button>
+    </div>
+  </section>
+
+  <script src="{{ url_for('static', filename='tx.js') }}"></script>
+</body>
+</html>

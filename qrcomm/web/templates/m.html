@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Receptor QR">
+  <title>Receptor QR</title>
+  <link rel="manifest" href="/m/manifest.webmanifest">
+  <link rel="icon" href="/static/m/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/m/m.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>Receptor QR</h1>
+    <span id="sin-red" class="chip">Comprobando red...</span>
+  </header>
+
+  <main>
+    <section id="pantalla-inicio" class="pantalla">
+      <p class="texto">
+        Apuntá la cámara al cartel. El archivo se arma en tu celular, sin internet.
+      </p>
+      <button id="btn-empezar" class="boton grande primario" type="button">Empezar a recibir</button>
+      <p class="nota">Después de cargar la página no hace falta conexión.</p>
+      <p class="nota"><a href="/m/selftest">Autotest del decodificador</a></p>
+    </section>
+
+    <section id="pantalla-recepcion" class="pantalla" hidden>
+      <div class="visor">
+        <video id="video" playsinline muted autoplay></video>
+        <div class="marco" aria-hidden="true"></div>
+      </div>
+
+      <div class="progreso">
+        <progress id="barra" max="1" value="0"></progress>
+        <p id="progreso-texto" class="texto">Bloques: 0 / ?</p>
+      </div>
+
+      <ul class="estadisticas">
+        <li>Cuadros leídos <b id="st-leidos">0</b></li>
+        <li>Errores CRC <b id="st-crc">0</b></li>
+        <li>Motor de lectura <b id="motor">--</b></li>
+      </ul>
+
+      <p id="estado" class="nota"></p>
+      <button id="btn-detener" class="boton grande" type="button">Detener</button>
+    </section>
+
+    <section id="pantalla-resultado" class="pantalla" hidden>
+      <h2>Archivo recibido</h2>
+      <dl class="datos">
+        <dt>Nombre</dt><dd id="res-nombre"></dd>
+        <dt>Tamaño</dt><dd id="res-tamano"></dd>
+        <dt>Integridad</dt><dd id="res-integridad">Integridad verificada (SHA-256)</dd>
+      </dl>
+      <pre id="contenido" class="contenido" hidden></pre>
+      <button id="btn-guardar" class="boton grande primario" type="button">Guardar archivo</button>
+      <button id="btn-compartir" class="boton grande" type="button" hidden>Compartir</button>
+      <button id="btn-otro" class="boton grande" type="button">Recibir otro</button>
+    </section>
+
+    <p id="error" class="error" role="alert" hidden></p>
+  </main>
+
+  <script src="/static/vendor/jsQR.js"></script>
+  <script src="/static/m/qrproto.js"></script>
+  <script src="/static/m/scanner.js"></script>
+  <script src="/static/m/app.js"></script>
+</body>
+</html>

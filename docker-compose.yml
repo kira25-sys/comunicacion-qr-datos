@@ -1,0 +1,44 @@
+name: app-qr-comunicacion
+
+services:
+  # Herramientas de línea de comandos y tests. SIN red: aislado por completo.
+  app:
+    build: .
+    image: app-qr-comunicacion:latest
+    network_mode: none
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: ["python", "-m", "qrcomm.cli", "--help"]
+
+  # Tests (mismo aislamiento, sin red)
+  test:
+    image: app-qr-comunicacion:latest
+    network_mode: none
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+
+  # Página del cartel (emisor) y receptor por webcam.
+  # Solo escucha en 127.0.0.1 de tu PC: nadie de afuera puede entrar.
+  web:
+    image: app-qr-comunicacion:latest
+    working_dir: /app
+    volumes:
+      - ./:/app
+    ports:
+      - "127.0.0.1:8000:8000"
+    command: ["python", "-m", "qrcomm.cli", "serve", "--host", "0.0.0.0", "--port", "8000"]
+
+  # Túnel HTTPS público con ngrok para probar desde el celular (iPhone o Android).
+  # NO publica ningún puerto en tu red: ngrok sale hacia afuera y apunta al servicio web.
+  # El authtoken lo ponés vos en el archivo .env (NGROK_AUTHTOKEN=...), nunca en el código.
+  # Uso: docker compose --profile tunnel up web tunnel   -> la URL aparece en los logs
+  tunnel:
+    image: ngrok/ngrok:3
+    profiles: ["tunnel"]
+    depends_on: [web]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+    command: ["http", "web:8000", "--log", "stdout"]

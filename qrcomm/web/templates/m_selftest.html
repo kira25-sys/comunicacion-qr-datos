@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1117">
+  <title>Autotest del receptor QR</title>
+  <link rel="stylesheet" href="/static/m/m.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>Autotest del decodificador</h1>
+  </header>
+  <main>
+    <section class="pantalla">
+      <p class="texto">
+        Compara el decodificador JavaScript del celular con los vectores generados en Python
+        (CRC-16, Base45, Mulberry32, semillas LT, selección de bloques, robust soliton y una
+        transmisión completa del archivo de ejemplo).
+      </p>
+      <p id="resultado" class="texto"><b>Ejecutando...</b></p>
+      <ul id="lista" class="estadisticas" hidden></ul>
+      <p class="nota"><a href="/m">Volver al receptor</a></p>
+    </section>
+  </main>
+
+  <script src="/static/m/qrproto.js"></script>
+  <script>
+    (async function () {
+      "use strict";
+      const fallas = [];
+      const resultadoNodo = document.getElementById("resultado");
+      const listaNodo = document.getElementById("lista");
+      const P = window.QRProto;
+
+      function aBytes(hex) {
+        const out = new Uint8Array(hex.length / 2);
+        for (let i = 0; i < out.length; i += 1) {
+          out[i] = parseInt(hex.substr(i * 2, 2), 16);
+        }
+        return out;
+      }
+
+      function aHex(bytes) {
+        return Array.from(bytes, function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+      }
+
+      function iguales(a, b) {
+        if (a.length !== b.length) {
+          return false;
+        }
+        for (let i = 0; i < a.length; i += 1) {
+          if (a[i] !== b[i]) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      function falla(seccion, detalle) {
+        fallas.push(seccion + ": " + detalle);
+      }
+
+      function comparar(seccion, esperado, obtenido) {
+        const e = JSON.stringify(esperado);
+        const o = JSON.stringify(obtenido);
+        if (e !== o) {
+          falla(seccion, "esperado " + e.slice(0, 160) + " obtenido " + o.slice(0, 160));
+        }
+      }
+
+      let vectores = null;
+      try {
+        const respuesta = await fetch("/api/m/vectors");
+        if (!respuesta.ok) {
+          throw new Error("HTTP " + respuesta.status);
+        }
+        vectores = await respuesta.json();
+      } catch (e) {
+        falla("vectores", "no se pudieron bajar: " + e.message);
+      }
+
+      if (vectores) {
+        // CRC-16/CCITT-FALSE
+        vectores.crc16.forEach(function (v, i) {
+          const obtenido = P.crc16Ccitt(aBytes(v.hex));
+          if (obtenido !== v.crc) {
+            falla("crc16[" + i + "]", "esperado " + v.crc + " obtenido " + obtenido);
+          }
+        });
+
+        // Base45
+        vectores.base45.forEach(function (v, i) {
+          try {
+            const bytes = P.base45Decode(v.text);
+            if (!iguales(bytes, aBytes(v.hex))) {
+              falla("base45[" + i + "]", "bytes distintos de " + v.hex);
+            }
+          } catch (e) {
+            falla("base45[" + i + "]", e.message);
+          }
+        });
+
+        // Mulberry32
+        vectores.mulberry32.forEach(function (v, i) {
+          const gen = new P.Mulberry32(v.seed);
+          const obtenidos = [];
+          for (let j = 0; j < v.outputs.length; j += 1) {
+            obtenidos.push(gen.next());
+          }
+          comparar("mulberry32[" + i + "] seed=" + v.seed, v.outputs, obtenidos);
+        });
+
+        // Semillas LT
+        vectores.lt_seed.forEach(function (v, i) {
+          comparar("lt_seed[" + i + "] k=" + v.k + " id=" + v.id, v.seed, P.ltSeed(v.k, v.id));
+        });
+
+        // Selección de bloques
+        vectores.select_blocks.forEach(function (v, i) {
+          comparar("select_blocks[" + i + "] k=" + v.k + " id=" + v.id, v.blocks, P.selectBlocks(v.k, v.id));
+        });
+
+        // Robust soliton: diferencia máxima tolerada 1e-12
+        const rs = vectores.robust_soliton;
+        const pesosJs = P.robustSoliton(rs.k, 0.1, 0.05);
+        if (pesosJs.length !== rs.weights.length) {
+          falla("robust_soliton", "largo " + pesosJs.length + " en vez de " + rs.weights.length);
+        } else {
+          let maxDiff = 0;
+          for (let d = 0; d < rs.weights.length; d += 1) {
+            maxDiff = Math.max(maxDiff, Math.abs(pesosJs[d] - rs.weights[d]));
+          }
+          if (!(maxDiff < 1e-12)) {
+            falla("robust_soliton", "diferencia máxima " + maxDiff);
+          }
+        }
+
+        // Transmisión completa: alimentar todos los textos, finish(), comparar
+        const tx = vectores.transmission;
+        try {
+          const rx = new P.Receiver();
+          tx.texts.forEach(function (t) { rx.feedText(t); });
+          if (!rx.decoderComplete()) {
+            falla("transmisión", "el receptor no completó con " + tx.texts.length + " cuadros");
+          } else {
+            const archivo = await rx.finish();
+            if (archivo.name !== tx.name) {
+              falla("transmisión", "nombre " + archivo.name + " en vez de " + tx.name);
+            }
+            if (archivo.data.length !== tx.size) {
+              falla("transmisión", "tamaño " + archivo.data.length + " en vez de " + tx.size);
+            }
+            const digest = aHex(new Uint8Array(await crypto.subtle.digest("SHA-256", archivo.data)));
+            if (digest !== tx.sha256) {
+              falla("transmisión", "sha256 " + digest + " en vez de " + tx.sha256);
+            }
+          }
+        } catch (e) {
+          falla("transmisión", e.message);
+        }
+      }
+
+      const ok = fallas.length === 0;
+      window.SELFTEST_RESULT = { ok: ok, fails: fallas.slice() };
+      if (ok) {
+        resultadoNodo.textContent = "TODO OK";
+        resultadoNodo.style.color = "#3fb950";
+      } else {
+        resultadoNodo.textContent = "FALLAS: " + fallas.length;
+        resultadoNodo.style.color = "#ff7b72";
+        listaNodo.hidden = false;
+        fallas.forEach(function (f) {
+          const li = document.createElement("li");
+          li.textContent = f;
+          listaNodo.appendChild(li);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

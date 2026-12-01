@@ -1,0 +1,78 @@
+SENDERO LOS CONDORES - INFORMACION PARA VISITANTES
+(Sendero ficticio. Datos de ejemplo para el TFI de Comunicacion de Datos.)
+
+1. DESCRIPCION GENERAL
+
+El Sendero Los Condores es un recorrido de montaña de dificultad media, pensado
+para caminantes con experiencia básica. Atraviesa bosque de coihues y ñires,
+cruza dos arroyos y termina en un mirador desde el que se ve el valle completo.
+El circuito es señalizado con marcas amarillas sobre los árboles y con postes
+de madera cada 200 metros aproximadamente.
+
+2. RECORRIDO Y DISTANCIAS
+
+- Punto de partida: Portería Norte, estacionamiento de la reserva.
+- Km 0,0: Portería Norte. Mapa del sendero y registro de visitantes.
+- Km 1,8: Puente del Arroyo Frío. Primer punto de agua y descanso.
+- Km 3,4: Bifurcación de la Piedra Negra. Tomar el sendero de la izquierda.
+- Km 5,1: Refugio La Cueva (cerrado en invierno). Baño seco disponible.
+- Km 6,9: Cruce del Arroyo Verde. Puente colgante, con cuerda de seguridad.
+- Km 8,6: Mirador Los Condores. Vista panorámica del valle.
+- Km 10,2: Regreso por la costanera hasta la Portería Norte.
+
+Distancia total del circuito: 10,2 km (ida y vuelta, sin desvíos).
+Desnivel acumulado: 640 metros. Tiempo estimado: entre 4 y 5 horas,
+sin contar las paradas para fotos.
+
+3. PUNTOS DE AGUA
+
+Hay agua potable en el Puente del Arroyo Frío (km 1,8) y en el Refugio La Cueva
+(km 5,1). En el Cruce del Arroyo Verde el agua no es potable: hervirla antes
+de tomarla o llevar la propia. Se recomienda llevar al menos dos litros por
+persona para el recorrido completo.
+
+4. FLORA Y FAUNA
+
+Flora: coihues, ñires, lengas y helechos en el tramo del bosque. En primavera
+florecen los copihues rojos, que son la flor nacional de Chile y están
+protegidos por ley. No se deben arrancar ni pisar.
+
+Fauna: es frecuente ver cóndores en el mirador, sobre todo entre las 11 y las
+15 horas. También se observan zorros grises, carpinteros patagónicos y
+aves como el chucao. Mantener una distancia de al menos 30 metros de los
+animales y no alimentarlos.
+
+5. TELEFONOS DE EMERGENCIA (FICTICIOS)
+
+- Guardaparques de la reserva: 0800-000-1111 (las 24 horas)
+- Bomberos voluntarios: 0000-222-333
+- Ambulancia y rescate de montaña: 0000-444-555
+- Policía de la provincia: 911
+- Refugio La Cueva (radio VHF canal 7, solo temporada): 0000-666-777
+
+Ante una emergencia, llamar al guardaparques y dar el punto de referencia
+más cercano (número de poste o nombre del puente). Si no hay señal, usar el
+silbato: tres toques seguidos repetidos cada minuto piden auxilio.
+
+6. RECOMENDACIONES
+
+- Salir temprano y avisar en Portería Norte a qué hora se espera volver.
+- Usar calzado de trekking con buena suela. El tramo del Arroyo Verde puede
+  estar resbaladizo después de lluvia.
+- Llevar abrigo, aunque el día esté soleado: en el mirador la temperatura
+  puede bajar más de 10 grados.
+- Llevar agua, comida liviana, protector solar, gorra y linterna frontal.
+- No dejar residuos. Todo lo que se lleve debe volver con el visitante.
+- No encender fuego fuera de los sitios habilitados. Riesgo de incendio alto
+  en verano.
+- Respetar las marcas del sendero. Salirse del camino daña el suelo y la flora.
+- Los perros no están permitidos dentro de la reserva.
+
+7. HORARIOS
+
+Portería Norte: de 8 a 18 horas, todos los días.
+Último ingreso al sendero: 14 horas.
+Cierre por nevadas o lluvias intensas: se informa en la portería.
+
+Gracias por cuidar la reserva. Este texto es ficticio y se usa solo como
+archivo de prueba para la transmision de datos mediante codigos QR.

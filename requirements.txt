@@ -1,0 +1,7 @@
+numpy==2.1.3
+opencv-python-headless==4.10.0.84
+segno==1.6.1
+pillow==11.0.0
+matplotlib==3.9.2
+flask==3.0.3
+pytest==8.3.3

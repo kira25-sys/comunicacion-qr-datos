@@ -10,9 +10,12 @@
   const contexto = lienzo.getContext("2d");
   const btnIniciar = document.getElementById("btn-iniciar");
   const btnDetener = document.getElementById("btn-detener");
-  const barra = document.getElementById("barra");
+  const anillo = document.getElementById("anillo");
+  const anilloValor = document.getElementById("anillo-valor");
+  const anilloPct = document.getElementById("anillo-pct");
   const resumen = document.getElementById("resumen");
-  const detalle = document.getElementById("detalle");
+  const resumenSub = document.getElementById("resumen-sub");
+  const visorVacio = document.getElementById("visor-vacio");
   const mensaje = document.getElementById("mensaje");
   const enlace = document.getElementById("enlace-descarga");
 
@@ -37,27 +40,40 @@
       flujo = null;
     }
     video.srcObject = null;
+    visorVacio.hidden = false;
     btnIniciar.disabled = false;
     btnDetener.disabled = true;
   }
 
+  function pintarAnillo(recuperados, k) {
+    const pct = k > 0 ? Math.floor((recuperados / k) * 100) : 0;
+    anilloValor.style.strokeDashoffset = String(100 - pct);
+    anillo.setAttribute("aria-valuenow", String(pct));
+    anilloPct.firstChild.nodeValue = String(pct);
+  }
+
   function actualizar(datos) {
     const stats = datos.stats;
-    const k = stats.k || 1;
-    barra.max = k;
-    barra.value = stats.recovered;
-    resumen.textContent = "Bloques recuperados: " + stats.recovered + " de " + stats.k + ".";
-    detalle.textContent =
-      "Cuadros válidos: " + stats.frames_ok +
-      " · con error de CRC: " + stats.crc_errors +
-      " · repetidos: " + stats.duplicates +
-      " · de otro archivo: " + stats.foreign +
-      " · QR leídos en el último cuadro: " + datos.qr_en_cuadro + ".";
+    if (stats.k > 0) {
+      pintarAnillo(stats.recovered, stats.k);
+      resumen.textContent = stats.recovered + " de " + stats.k + " bloques";
+      resumenSub.textContent = "Recuperados hasta ahora. Mantené la cámara quieta.";
+    }
+    document.getElementById("m-ok").textContent = String(stats.frames_ok);
+    document.getElementById("m-crc").textContent = String(stats.crc_errors);
+    document.getElementById("m-dup").textContent = String(stats.duplicates);
+    document.getElementById("m-ajeno").textContent = String(stats.foreign);
+    document.getElementById("m-qr").textContent = String(datos.qr_en_cuadro);
+    document.getElementById("m-crc-celda").classList.toggle("alerta", stats.crc_errors > 0);
   }
 
   function terminar() {
     apagarCamara();
-    resumen.textContent = "¡Archivo completo y verificado con SHA-256!";
+    pintarAnillo(1, 1);
+    anillo.classList.add("completo");
+    resumen.textContent = "Archivo completo";
+    resumen.classList.add("ok");
+    resumenSub.textContent = "Integridad verificada con SHA-256.";
     enlace.href = "/api/rx/" + sesionId + "/file";
     enlace.hidden = false;
   }
@@ -111,6 +127,9 @@
   async function iniciar() {
     mostrarMensaje("");
     enlace.hidden = true;
+    anillo.classList.remove("completo");
+    resumen.classList.remove("ok");
+    pintarAnillo(0, 0);
     if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       mostrarMensaje("Este navegador no permite usar la cámara en esta dirección. Abrí la página desde localhost.");
       return;
@@ -122,6 +141,7 @@
       return;
     }
     video.srcObject = flujo;
+    visorVacio.hidden = true;
     await video.play();
     btnIniciar.disabled = true;
     btnDetener.disabled = false;
@@ -129,7 +149,8 @@
     const respuesta = await fetch("/api/rx", { method: "POST" });
     const datos = await respuesta.json();
     sesionId = datos.id;
-    resumen.textContent = "Buscando códigos QR...";
+    resumen.textContent = "Buscando el código QR";
+    resumenSub.textContent = "Apuntá la cámara a la pantalla del cartel.";
     activo = true;
     ciclo();
   }
@@ -137,6 +158,7 @@
   btnIniciar.addEventListener("click", iniciar);
   btnDetener.addEventListener("click", function () {
     apagarCamara();
-    resumen.textContent = "Recepción detenida.";
+    resumen.textContent = "Recepción detenida";
+    resumenSub.textContent = "Lo recibido se pierde. Iniciá la cámara para empezar de nuevo.";
   });
 })();

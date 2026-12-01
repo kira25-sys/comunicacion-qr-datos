@@ -12,17 +12,36 @@
     resultado: $("pantalla-resultado"),
   };
   const video = $("video");
-  const barra = $("barra");
+  const visor = video.parentElement;
+  const anillo = $("anillo");
+  const anilloValor = $("anillo-valor");
 
   let rx = null;
   let leidos = 0;
   let finalizando = false;
   let ultimoArchivo = null;
+  let destello = 0;
 
   function mostrar(nombre) {
     Object.keys(pantallas).forEach(function (k) {
       pantallas[k].hidden = k !== nombre;
     });
+    window.scrollTo(0, 0);
+  }
+
+  // Anillo de progreso: porcentaje de bloques fuente recuperados.
+  function pintarAnillo(recuperados, k) {
+    const pct = k > 0 ? Math.floor((recuperados / k) * 100) : 0;
+    anilloValor.style.strokeDashoffset = String(100 - pct);
+    anillo.setAttribute("aria-valuenow", String(pct));
+    $("anillo-pct").firstChild.nodeValue = String(pct);
+  }
+
+  // Las esquinas del visor parpadean en verde cada vez que se lee un QR.
+  function marcarLectura() {
+    visor.classList.add("leyendo");
+    clearTimeout(destello);
+    destello = setTimeout(function () { visor.classList.remove("leyendo"); }, 180);
   }
 
   function mostrarError(texto) {
@@ -40,9 +59,8 @@
     leidos = 0;
     finalizando = false;
     ultimoArchivo = null;
-    barra.max = 1;
-    barra.value = 0;
-    $("progreso-texto").textContent = "Bloques: 0 / ?";
+    pintarAnillo(0, 0);
+    $("progreso-texto").textContent = "Esperando el primer código";
     $("st-leidos").textContent = "0";
     $("st-crc").textContent = "0";
     $("motor").textContent = "--";
@@ -53,9 +71,8 @@
     const stats = rx.stats;
     const k = stats.k;
     if (k > 0) {
-      barra.max = k;
-      barra.value = stats.recovered;
-      $("progreso-texto").textContent = "Bloques: " + stats.recovered + " / " + k;
+      pintarAnillo(stats.recovered, k);
+      $("progreso-texto").textContent = stats.recovered + " de " + k + " bloques";
     }
     $("st-leidos").textContent = String(leidos);
     $("st-crc").textContent = String(stats.crc_errors);
@@ -66,9 +83,9 @@
       return bytes + " bytes";
     }
     if (bytes < 1024 * 1024) {
-      return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / 1024).toFixed(1).replace(".", ",") + " KB";
     }
-    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    return (bytes / (1024 * 1024)).toFixed(2).replace(".", ",") + " MB";
   }
 
   async function empezar() {
@@ -80,7 +97,7 @@
       // Sin await antes de abrir(): iOS exige que getUserMedia nazca del toque.
       const motor = await window.QRScanner.abrir(video);
       $("motor").textContent = motor;
-      mostrarEstado("Buscando códigos QR...");
+      mostrarEstado("Buscando el código QR...");
       window.QRScanner.iniciar(alLeerTexto);
     } catch (e) {
       window.QRScanner.detener();
@@ -96,6 +113,10 @@
     leidos += 1;
     const listo = rx.feedText(texto);
     actualizarProgreso();
+    marcarLectura();
+    if (rx.stats.k > 0 && !listo) {
+      mostrarEstado("Recibiendo. Mantené el celular quieto.");
+    }
     if (!listo) {
       return;
     }
@@ -182,10 +203,10 @@
   function actualizarRed() {
     const chip = $("sin-red");
     if (navigator.onLine) {
-      chip.textContent = "Con red (no se usa)";
+      chip.textContent = "Con red, no se usa";
       chip.classList.remove("ok");
     } else {
-      chip.textContent = "Sin red: OK";
+      chip.textContent = "Sin red, funciona igual";
       chip.classList.add("ok");
     }
   }

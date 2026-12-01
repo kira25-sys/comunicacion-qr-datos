@@ -1,13 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Receptor QR">
-  <rect width="96" height="96" rx="20" fill="#0d1117"/>
-  <rect x="18" y="18" width="24" height="24" fill="none" stroke="#58a6ff" stroke-width="6"/>
-  <rect x="26" y="26" width="8" height="8" fill="#58a6ff"/>
-  <rect x="54" y="18" width="24" height="24" fill="none" stroke="#58a6ff" stroke-width="6"/>
-  <rect x="62" y="26" width="8" height="8" fill="#58a6ff"/>
-  <rect x="18" y="54" width="24" height="24" fill="none" stroke="#58a6ff" stroke-width="6"/>
-  <rect x="26" y="62" width="8" height="8" fill="#58a6ff"/>
-  <rect x="54" y="54" width="8" height="8" fill="#58a6ff"/>
-  <rect x="68" y="54" width="10" height="8" fill="#58a6ff"/>
-  <rect x="54" y="68" width="8" height="10" fill="#58a6ff"/>
-  <rect x="68" y="72" width="10" height="10" fill="#58a6ff"/>
+  <rect width="96" height="96" rx="22" fill="#0e1940"/>
+  <g fill="none" stroke="#38c6f4" stroke-width="6">
+    <rect x="17" y="17" width="25" height="25" rx="5"/>
+    <rect x="54" y="17" width="25" height="25" rx="5"/>
+    <rect x="17" y="54" width="25" height="25" rx="5"/>
+  </g>
+  <g fill="#38c6f4">
+    <rect x="25" y="25" width="9" height="9" rx="2"/>
+    <rect x="62" y="25" width="9" height="9" rx="2"/>
+    <rect x="25" y="62" width="9" height="9" rx="2"/>
+    <rect x="68" y="54" width="11" height="11" rx="2.5"/>
+  </g>
+  <g fill="#f6b03c">
+    <rect x="54" y="54" width="11" height="11" rx="2.5"/>
+    <rect x="68" y="68" width="11" height="11" rx="2.5"/>
+  </g>
 </svg>

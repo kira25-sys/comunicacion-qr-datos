@@ -3,66 +3,208 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1940">
   <title>Cartel emisor QR</title>
+  <link rel="icon" href="{{ url_for('static', filename='m/icon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <main class="contenedor">
-    <h1>Cartel emisor</h1>
-    <p class="intro">
-      Subí un archivo (máximo 2 MB) o usá el ejemplo <code>{{ ejemplo }}</code>.
-      El sistema genera una secuencia de códigos QR que se muestra en pantalla completa
-      para que cualquiera la filme con la cámara y reconstruya el archivo, sin red.
-    </p>
+  <header class="cabecera">
+    <a class="marca" href="{{ url_for('inicio') }}">
+      <svg class="marca-icono" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="2.5" y="2.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <rect x="6" y="6" width="4" height="4" rx="1" fill="currentColor"/>
+        <rect x="18.5" y="2.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <rect x="22" y="6" width="4" height="4" rx="1" fill="currentColor"/>
+        <rect x="2.5" y="18.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <rect x="6" y="22" width="4" height="4" rx="1" fill="currentColor"/>
+        <rect class="modulo" x="18" y="18" width="5" height="5" rx="1"/>
+        <rect class="modulo" x="25" y="25" width="5" height="5" rx="1"/>
+        <rect x="25" y="18" width="5" height="5" rx="1" fill="currentColor"/>
+      </svg>
+      <span class="marca-texto">
+        <span class="marca-nombre">Cartel emisor</span>
+        <span class="marca-sub">Archivos por códigos QR animados, sin red</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Receptores">
+      <a class="nav-enlace" href="{{ url_for('receptor_pagina') }}">Receptor con webcam</a>
+      <a class="nav-enlace" href="/m">Receptor para celular</a>
+    </nav>
+  </header>
 
-    <form id="form-tx" class="panel" enctype="multipart/form-data">
-      <label class="campo">
-        Archivo
-        <input type="file" name="file" id="archivo">
-      </label>
-      <label class="casilla">
-        <input type="checkbox" name="use_example" value="1" id="usar-ejemplo" checked>
-        Usar el archivo de ejemplo ({{ ejemplo }})
-      </label>
+  <main class="tablero">
+    <form id="form-tx" class="tablero-form" enctype="multipart/form-data" data-ejemplo="{{ ejemplo }}">
 
-      <div class="grilla">
-        <label class="campo">
-          Cuadros por segundo (fps)
-          <input type="number" name="fps" value="10" min="{{ fps_rango[0] }}" max="{{ fps_rango[1] }}" step="1">
+      <section class="panel panel-archivo" aria-labelledby="t-archivo">
+        <h2 id="t-archivo" class="panel-titulo">Archivo</h2>
+        <label class="soltar" id="zona-archivo">
+          <input type="file" name="file" id="archivo" class="soltar-input">
+          <svg class="soltar-icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 3v5h5"/>
+            <path d="M12 17v-6"/>
+            <path d="m9.5 13.5 2.5-2.5 2.5 2.5"/>
+          </svg>
+          <span class="soltar-principal" id="archivo-nombre">Elegí un archivo o arrastralo acá</span>
+          <span class="soltar-detalle" id="archivo-detalle">Hasta 2 MB, de cualquier tipo</span>
         </label>
-        <label class="campo">
-          Nivel de corrección (EC)
-          <select name="ec">
-            <option value="L">L (7%)</option>
-            <option value="M" selected>M (15%)</option>
-            <option value="Q">Q (25%)</option>
-            <option value="H">H (30%)</option>
-          </select>
+        <label class="interruptor">
+          <input type="checkbox" name="use_example" value="1" id="usar-ejemplo" checked>
+          <span class="interruptor-pista" aria-hidden="true"></span>
+          <span>Usar el archivo de ejemplo <span class="dato">{{ ejemplo }}</span></span>
         </label>
-        <label class="campo">
-          Tamaño de bloque (bytes)
-          <input type="number" name="block_size" value="400" min="{{ block_rango[0] }}" max="{{ block_rango[1] }}" step="1">
-        </label>
-        <label class="campo">
-          Reparación por vuelta (fracción de k, nuevas en cada vuelta)
-          <input type="number" name="repair" value="0.5" min="{{ repair_rango[0] }}" max="{{ repair_rango[1] }}" step="0.1">
-        </label>
+      </section>
+
+      <section class="panel panel-parametros" aria-labelledby="t-parametros">
+        <h2 id="t-parametros" class="panel-titulo">Parámetros del enlace</h2>
+
+        <div class="control">
+          <div class="control-cabeza">
+            <label for="fps">Cuadros por segundo</label>
+            <output for="fps" class="control-valor"><span id="fps-valor">10</span><small>fps</small></output>
+          </div>
+          <input type="range" id="fps" name="fps" value="10" min="{{ fps_rango[0] }}" max="{{ fps_rango[1] }}" step="1">
+          <p class="control-ayuda">Más cuadros por segundo terminan antes; menos se leen mejor con cámaras sencillas.</p>
+        </div>
+
+        <fieldset class="control">
+          <legend>Corrección de errores del QR</legend>
+          <div class="segmentos">
+            <label class="segmento">
+              <input type="radio" name="ec" value="L">
+              <span class="segmento-cara">
+                <span class="segmento-letra">L</span>
+                <span class="segmento-pct">7 %</span>
+                <span class="segmento-barra" style="--nivel: 0.233"></span>
+              </span>
+            </label>
+            <label class="segmento">
+              <input type="radio" name="ec" value="M" checked>
+              <span class="segmento-cara">
+                <span class="segmento-letra">M</span>
+                <span class="segmento-pct">15 %</span>
+                <span class="segmento-barra" style="--nivel: 0.5"></span>
+              </span>
+            </label>
+            <label class="segmento">
+              <input type="radio" name="ec" value="Q">
+              <span class="segmento-cara">
+                <span class="segmento-letra">Q</span>
+                <span class="segmento-pct">25 %</span>
+                <span class="segmento-barra" style="--nivel: 0.833"></span>
+              </span>
+            </label>
+            <label class="segmento">
+              <input type="radio" name="ec" value="H">
+              <span class="segmento-cara">
+                <span class="segmento-letra">H</span>
+                <span class="segmento-pct">30 %</span>
+                <span class="segmento-barra" style="--nivel: 1"></span>
+              </span>
+            </label>
+          </div>
+          <p class="control-ayuda">Más corrección tolera reflejos y desenfoque, pero agranda cada QR.</p>
+        </fieldset>
+
+        <div class="control-par">
+          <div class="control">
+            <div class="control-cabeza">
+              <label for="block_size">Tamaño de bloque</label>
+            </div>
+            <div class="campo-unidad">
+              <input type="number" id="block_size" name="block_size" value="400" min="{{ block_rango[0] }}" max="{{ block_rango[1] }}" step="1" inputmode="numeric">
+              <span>bytes</span>
+            </div>
+            <p class="control-ayuda">Bloques chicos dan QR más fáciles de leer.</p>
+          </div>
+          <div class="control">
+            <div class="control-cabeza">
+              <label for="repair">Reparación por vuelta</label>
+              <output for="repair" class="control-valor ambar" id="repair-valor">+50 %</output>
+            </div>
+            <input type="range" id="repair" name="repair" class="ambar" value="0.5" min="{{ repair_rango[0] }}" max="{{ repair_rango[1] }}" step="0.1">
+            <p class="control-ayuda">Cuadros extra respecto de k. Son nuevos en cada vuelta (fountain codes).</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel panel-cadena" aria-labelledby="t-cadena">
+        <div class="panel-cabeza">
+          <h2 id="t-cadena" class="panel-titulo">Cadena de transmisión</h2>
+          <p class="panel-nota" id="cadena-nota">Valores configurados. Se completan al iniciar el cartel.</p>
+        </div>
+        <ol class="cadena" id="cadena">
+          <li class="etapa">
+            <span class="etapa-nombre">Archivo</span>
+            <span class="etapa-valor" id="c-archivo">{{ ejemplo }}</span>
+          </li>
+          <li class="etapa">
+            <span class="etapa-nombre">zlib</span>
+            <span class="etapa-valor">Compresión</span>
+          </li>
+          <li class="etapa">
+            <span class="etapa-nombre">Bloques</span>
+            <span class="etapa-valor" id="c-bloques">De 400 B</span>
+          </li>
+          <li class="etapa etapa-redundancia">
+            <span class="etapa-nombre">Códigos LT</span>
+            <span class="etapa-valor" id="c-lt">+50 % de k por vuelta</span>
+          </li>
+          <li class="etapa">
+            <span class="etapa-nombre">Trama</span>
+            <span class="etapa-valor">CRC-16</span>
+          </li>
+          <li class="etapa">
+            <span class="etapa-nombre">Base45</span>
+            <span class="etapa-valor">Texto alfanumérico</span>
+          </li>
+          <li class="etapa etapa-redundancia">
+            <span class="etapa-nombre">QR</span>
+            <span class="etapa-valor" id="c-qr">Corrección M, 15 %</span>
+          </li>
+          <li class="etapa">
+            <span class="etapa-nombre">Pantalla</span>
+            <span class="etapa-valor" id="c-pantalla">10 fps</span>
+          </li>
+        </ol>
+      </section>
+
+      <div class="accion">
+        <div class="accion-estado">
+          <p id="error-tx" class="error" role="alert" hidden></p>
+          <p id="estado-tx" class="estado" aria-live="polite">Listo para emitir.</p>
+        </div>
+        <button type="submit" id="btn-iniciar" class="boton primario grande">Iniciar cartel</button>
       </div>
-
-      <button type="submit" class="boton primario">Iniciar cartel</button>
     </form>
-
-    <p id="error-tx" class="error" role="alert" hidden></p>
-    <p id="estado-tx" class="estado"></p>
-    <p class="pie"><a href="{{ url_for('receptor_pagina') }}">Ir al receptor (webcam)</a></p>
   </main>
 
   <section id="panel-emision" class="emision" hidden aria-label="Cartel en pantalla completa">
-    <img id="cuadro" alt="Código QR del archivo">
+    <div class="emision-lienzo">
+      <img id="cuadro" alt="Código QR del archivo">
+    </div>
     <div class="barra-emision">
-      <span id="contador">cuadro 0 / 0</span>
-      <button type="button" id="btn-pantalla" class="boton">Pantalla completa</button>
-      <button type="button" id="btn-cerrar" class="boton">Cerrar</button>
+      <dl class="emision-datos">
+        <div><dt>Vuelta</dt><dd id="e-vuelta">1</dd></div>
+        <div><dt>Cuadro</dt><dd id="e-cuadro">1 de 1</dd></div>
+        <div><dt>Símbolo</dt><dd id="e-id">0</dd></div>
+      </dl>
+      <div class="vuelta" aria-hidden="true">
+        <div class="vuelta-pista" id="vuelta-pista">
+          <span class="vuelta-k"></span>
+          <span class="vuelta-r"></span>
+          <span class="vuelta-marca"></span>
+        </div>
+        <div class="vuelta-leyenda">
+          <span class="ley-k" id="ley-k">Bloques originales</span>
+          <span class="ley-r" id="ley-r">Reparación nueva</span>
+        </div>
+      </div>
+      <div class="emision-botones">
+        <button type="button" id="btn-pantalla" class="boton">Pantalla completa</button>
+        <button type="button" id="btn-cerrar" class="boton">Cerrar</button>
+      </div>
     </div>
   </section>
 

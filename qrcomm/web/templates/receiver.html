@@ -3,37 +3,79 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1940">
   <title>Receptor QR</title>
+  <link rel="icon" href="{{ url_for('static', filename='m/icon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <main class="contenedor">
-    <h1>Receptor</h1>
-    <p class="intro">
-      Apuntá la cámara a la pantalla del cartel y mantené el código QR entero dentro del cuadro.
-      La página necesita permiso para usar la cámara (funciona en <code>localhost</code>).
-    </p>
+  <header class="cabecera">
+    <a class="marca" href="{{ url_for('inicio') }}">
+      <svg class="marca-icono" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="2.5" y="2.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <rect x="6" y="6" width="4" height="4" rx="1" fill="currentColor"/>
+        <rect x="18.5" y="2.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <rect x="22" y="6" width="4" height="4" rx="1" fill="currentColor"/>
+        <rect x="2.5" y="18.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <rect x="6" y="22" width="4" height="4" rx="1" fill="currentColor"/>
+        <rect class="modulo" x="18" y="18" width="5" height="5" rx="1"/>
+        <rect class="modulo" x="25" y="25" width="5" height="5" rx="1"/>
+        <rect x="25" y="18" width="5" height="5" rx="1" fill="currentColor"/>
+      </svg>
+      <span class="marca-texto">
+        <span class="marca-nombre">Receptor con webcam</span>
+        <span class="marca-sub">Lee el cartel con la cámara de esta PC</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Otras páginas">
+      <a class="nav-enlace" href="{{ url_for('inicio') }}">Cartel emisor</a>
+      <a class="nav-enlace" href="/m">Receptor para celular</a>
+    </nav>
+  </header>
 
-    <div class="panel">
-      <video id="video" autoplay playsinline muted></video>
+  <main class="tablero tablero-receptor">
+    <section class="panel panel-camara" aria-labelledby="t-camara">
+      <h2 id="t-camara" class="panel-titulo">Cámara</h2>
+      <div class="visor">
+        <video id="video" autoplay playsinline muted></video>
+        <p id="visor-vacio" class="visor-vacio">La cámara está apagada</p>
+        <div class="visor-marco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
       <canvas id="lienzo" hidden></canvas>
-
       <div class="botones">
-        <button type="button" id="btn-iniciar" class="boton primario">Iniciar cámara</button>
-        <button type="button" id="btn-detener" class="boton" disabled>Detener</button>
+        <button type="button" id="btn-iniciar" class="boton primario grande">Iniciar cámara</button>
+        <button type="button" id="btn-detener" class="boton grande" disabled>Detener</button>
+      </div>
+      <p class="nota">Mantené el código QR entero dentro del cuadro. La cámara solo funciona si la página se abre desde <span class="dato">localhost</span>.</p>
+    </section>
+
+    <section class="panel panel-progreso" aria-labelledby="t-recepcion">
+      <h2 id="t-recepcion" class="panel-titulo">Recepción</h2>
+      <div class="anillo-fila">
+        <div id="anillo" class="anillo" role="progressbar" aria-label="Bloques recuperados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="anillo-fondo" cx="60" cy="60" r="52" pathLength="100"/>
+            <circle id="anillo-valor" class="anillo-valor" cx="60" cy="60" r="52" pathLength="100"/>
+          </svg>
+          <span id="anillo-pct" class="anillo-pct">0<small>%</small></span>
+        </div>
+        <div>
+          <p id="resumen" class="resumen">Sin datos todavía</p>
+          <p id="resumen-sub" class="resumen-sub">Iniciá la cámara y apuntá al cartel.</p>
+        </div>
       </div>
 
-      <label class="progreso-etiqueta">
-        Bloques recuperados
-        <progress id="barra" max="1" value="0"></progress>
-      </label>
-      <p id="resumen" class="estado">Sin datos todavía.</p>
-      <p id="detalle" class="detalle"></p>
-      <p id="mensaje" class="error" role="alert" hidden></p>
-      <p><a id="enlace-descarga" class="boton primario" href="#" hidden>Descargar archivo</a></p>
-    </div>
+      <dl class="metricas">
+        <div><dt>Cuadros válidos</dt><dd id="m-ok">0</dd></div>
+        <div id="m-crc-celda"><dt>Errores de CRC</dt><dd id="m-crc">0</dd></div>
+        <div><dt>Repetidos</dt><dd id="m-dup">0</dd></div>
+        <div><dt>De otro archivo</dt><dd id="m-ajeno">0</dd></div>
+        <div><dt>QR en el último cuadro</dt><dd id="m-qr">0</dd></div>
+      </dl>
 
-    <p class="pie"><a href="{{ url_for('inicio') }}">Volver al cartel emisor</a></p>
+      <p id="mensaje" class="error" role="alert" hidden></p>
+      <a id="enlace-descarga" class="boton primario grande" href="#" hidden>Descargar archivo</a>
+    </section>
   </main>
 
   <script src="{{ url_for('static', filename='rx.js') }}"></script>

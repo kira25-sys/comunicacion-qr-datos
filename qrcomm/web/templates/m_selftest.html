@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0d1117">
+  <meta name="theme-color" content="#0e1940">
   <title>Autotest del receptor QR</title>
   <link rel="stylesheet" href="/static/m/m.css">
 </head>
@@ -165,10 +165,10 @@
       window.SELFTEST_RESULT = { ok: ok, fails: fallas.slice() };
       if (ok) {
         resultadoNodo.textContent = "TODO OK";
-        resultadoNodo.style.color = "#3fb950";
+        resultadoNodo.style.color = "#3ddc97";
       } else {
         resultadoNodo.textContent = "FALLAS: " + fallas.length;
-        resultadoNodo.style.color = "#ff7b72";
+        resultadoNodo.style.color = "#ff6b81";
         listaNodo.hidden = false;
         fallas.forEach(function (f) {
           const li = document.createElement("li");

@@ -57,8 +57,8 @@ MANIFEST = {
     "start_url": "/m",
     "scope": "/m",
     "display": "standalone",
-    "background_color": "#0d1117",
-    "theme_color": "#0d1117",
+    "background_color": "#0e1940",
+    "theme_color": "#0e1940",
     "icons": [
         {"src": "/static/m/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
     ],

@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0d1117">
+  <meta name="theme-color" content="#0e1940">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Receptor QR">
   <title>Receptor QR</title>
   <link rel="manifest" href="/m/manifest.webmanifest">
@@ -13,52 +14,109 @@
 </head>
 <body>
   <header class="barra">
-    <h1>Receptor QR</h1>
+    <h1 class="marca">
+      <svg class="marca-icono" viewBox="0 0 32 32" aria-hidden="true">
+        <rect x="2.5" y="2.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <rect x="6" y="6" width="4" height="4" rx="1" fill="currentColor"/>
+        <rect x="18.5" y="2.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <rect x="22" y="6" width="4" height="4" rx="1" fill="currentColor"/>
+        <rect x="2.5" y="18.5" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+        <rect x="6" y="22" width="4" height="4" rx="1" fill="currentColor"/>
+        <rect class="modulo" x="18" y="18" width="5" height="5" rx="1"/>
+        <rect class="modulo" x="25" y="25" width="5" height="5" rx="1"/>
+        <rect x="25" y="18" width="5" height="5" rx="1" fill="currentColor"/>
+      </svg>
+      Receptor QR
+    </h1>
     <span id="sin-red" class="chip">Comprobando red...</span>
   </header>
 
   <main>
     <section id="pantalla-inicio" class="pantalla">
-      <p class="texto">
-        Apuntá la cámara al cartel. El archivo se arma en tu celular, sin internet.
-      </p>
+      <div class="ilustracion" aria-hidden="true">
+        <svg viewBox="0 0 160 160">
+          <g class="esquinas" fill="none" stroke-width="5" stroke-linecap="round">
+            <path d="M10 40V20a10 10 0 0 1 10-10h20"/>
+            <path d="M120 10h20a10 10 0 0 1 10 10v20"/>
+            <path d="M150 120v20a10 10 0 0 1-10 10h-20"/>
+            <path d="M40 150H20a10 10 0 0 1-10-10v-20"/>
+          </g>
+          <g class="codigo">
+            <rect x="42" y="42" width="24" height="24" rx="3" fill="none" stroke-width="5"/>
+            <rect x="94" y="42" width="24" height="24" rx="3" fill="none" stroke-width="5"/>
+            <rect x="42" y="94" width="24" height="24" rx="3" fill="none" stroke-width="5"/>
+            <rect class="relleno" x="50" y="50" width="8" height="8" rx="1"/>
+            <rect class="relleno" x="102" y="50" width="8" height="8" rx="1"/>
+            <rect class="relleno" x="50" y="102" width="8" height="8" rx="1"/>
+            <rect class="dato" x="94" y="94" width="9" height="9" rx="1.5"/>
+            <rect class="dato" x="109" y="109" width="9" height="9" rx="1.5"/>
+            <rect class="relleno" x="109" y="94" width="9" height="9" rx="1.5"/>
+            <rect class="relleno" x="76" y="76" width="9" height="9" rx="1.5"/>
+          </g>
+          <line class="linea-scan" x1="22" y1="80" x2="138" y2="80" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <h2 class="titulo">Recibí un archivo desde el cartel</h2>
+      <p class="texto">El archivo se arma en tu celular, sin internet.</p>
+
+      <ol class="pasos">
+        <li><span>Tocá <b>Empezar a recibir</b> y permití la cámara.</span></li>
+        <li><span>Apuntá al cartel desde 30 a 50 cm, con el QR dentro del cuadro.</span></li>
+        <li><span>Cuando llegue al 100 %, guardá el archivo.</span></li>
+      </ol>
+
       <button id="btn-empezar" class="boton grande primario" type="button">Empezar a recibir</button>
-      <p class="nota">Después de cargar la página no hace falta conexión.</p>
-      <p class="nota"><a href="/m/selftest">Autotest del decodificador</a></p>
+      <p class="nota centrada">Después de cargar la página no hace falta conexión.<br><a href="/m/selftest">Autotest del decodificador</a></p>
     </section>
 
     <section id="pantalla-recepcion" class="pantalla" hidden>
       <div class="visor">
         <video id="video" playsinline muted autoplay></video>
-        <div class="marco" aria-hidden="true"></div>
+        <div class="marco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <p id="estado" class="visor-estado" aria-live="polite"></p>
       </div>
 
       <div class="progreso">
-        <progress id="barra" max="1" value="0"></progress>
-        <p id="progreso-texto" class="texto">Bloques: 0 / ?</p>
+        <div id="anillo" class="anillo" role="progressbar" aria-label="Bloques recuperados" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="anillo-fondo" cx="60" cy="60" r="52" pathLength="100"/>
+            <circle id="anillo-valor" class="anillo-valor" cx="60" cy="60" r="52" pathLength="100"/>
+          </svg>
+          <span id="anillo-pct" class="anillo-pct">0<small>%</small></span>
+        </div>
+        <div class="progreso-datos">
+          <p id="progreso-texto" class="progreso-titulo">Esperando el primer código</p>
+          <dl class="mini">
+            <div><dt>Cuadros leídos</dt><dd id="st-leidos">0</dd></div>
+            <div><dt>Errores CRC</dt><dd id="st-crc">0</dd></div>
+          </dl>
+        </div>
       </div>
 
-      <ul class="estadisticas">
-        <li>Cuadros leídos <b id="st-leidos">0</b></li>
-        <li>Errores CRC <b id="st-crc">0</b></li>
-        <li>Motor de lectura <b id="motor">--</b></li>
-      </ul>
-
-      <p id="estado" class="nota"></p>
       <button id="btn-detener" class="boton grande" type="button">Detener</button>
+      <p class="nota centrada">Lector: <span id="motor">--</span></p>
     </section>
 
     <section id="pantalla-resultado" class="pantalla" hidden>
-      <h2>Archivo recibido</h2>
+      <div class="exito">
+        <svg class="exito-icono" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="29" fill="none" stroke-width="4"/>
+          <path class="exito-tilde" d="M20 33l8 8 16-17" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h2 class="titulo">Archivo recibido</h2>
+        <p class="sello" id="res-integridad">Integridad verificada (SHA-256)</p>
+      </div>
+
       <dl class="datos">
-        <dt>Nombre</dt><dd id="res-nombre"></dd>
-        <dt>Tamaño</dt><dd id="res-tamano"></dd>
-        <dt>Integridad</dt><dd id="res-integridad">Integridad verificada (SHA-256)</dd>
+        <div><dt>Nombre</dt><dd id="res-nombre"></dd></div>
+        <div><dt>Tamaño</dt><dd id="res-tamano"></dd></div>
       </dl>
       <pre id="contenido" class="contenido" hidden></pre>
+
       <button id="btn-guardar" class="boton grande primario" type="button">Guardar archivo</button>
       <button id="btn-compartir" class="boton grande" type="button" hidden>Compartir</button>
-      <button id="btn-otro" class="boton grande" type="button">Recibir otro</button>
+      <button id="btn-otro" class="boton grande sutil" type="button">Recibir otro</button>
     </section>
 
     <p id="error" class="error" role="alert" hidden></p>
